@@ -1257,6 +1257,11 @@ footer{background:var(--ink);color:#D9D4C8;}
 @media(max-width:980px){
   .navlinks{display:none;}
   .burger{display:block;}
+  /* Client request: swap the logo and the hamburger button on mobile/
+     tablet, so the burger sits on the left and the logo on the right
+     (the opposite of the desktop left-logo/right-icons arrangement). */
+  .nav-right{order:1;justify-self:start;}
+  .logo{order:2;justify-self:end;}
   .split, .men-row{grid-template-columns:1fr;}
   .men-row .split-info{order:2;}
   .men-row .split-media{order:1;}
@@ -1290,7 +1295,7 @@ footer{background:var(--ink);color:#D9D4C8;}
      the dots with real room to spare, rather than another value that
      merely moves the same risk to a different width. */
   .hero-content-1, .hero-content-2, .hero-content-3, .hero-content-4, .hero-content-5{
-    left:24px;right:24px;bottom:112px;text-align:center;
+    left:24px;right:24px;bottom:132px;text-align:center; /* was 112px — client asked for more breathing room above .hero-dots (bottom:78px) */
   }
 }
 
@@ -1303,7 +1308,7 @@ footer{background:var(--ink);color:#D9D4C8;}
   .footer-bottom{padding:14px 24px;}
   .promo-content h3{max-width:none;}
   .hero-content-1, .hero-content-2, .hero-content-3, .hero-content-4, .hero-content-5{
-    left:24px;right:24px;bottom:90px;text-align:center;
+    left:24px;right:24px;bottom:112px;text-align:center; /* was 90px — client asked for more breathing room above .hero-dots (bottom:78px) */
   }
 }
 

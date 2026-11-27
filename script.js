@@ -139,13 +139,15 @@ if (burgerButton) {
 
 
 // ---------- 4) Hero banner carousel ----------
-// Auto-advances every 6 seconds, pauses while the visitor's mouse is over
-// the hero, and can be controlled manually with the dots or the arrow
-// buttons (either of which also resets the auto-advance timer, so it
-// doesn't jump to another slide right after someone picks one).
+// Auto-advances every 3 seconds, pauses while the visitor's mouse is over
+// the hero, and can be controlled manually with the dots, the arrow
+// buttons, or a touch swipe (any of which also resets the auto-advance
+// timer, so it doesn't jump to another slide right after someone picks
+// one). Same 3s timing on both the web and mobile/tablet — there's no
+// separate value for either, so this one change covers both.
 let heroIndex = 0;
 let heroTimer = null;
-const HERO_INTERVAL = 6000;
+const HERO_INTERVAL = 3000;
 
 function goToHeroSlide(index) {
   if (heroSlides.length === 0) return;
@@ -196,6 +198,41 @@ if (heroCarousel && heroSlides.length > 1) {
       startHeroAutoplay();
     });
   }
+
+  // Touch swipe: lets a visitor flick left/right on the hero photo itself
+  // to change slides, alongside the existing timer/dots/arrows above —
+  // mainly for mobile/tablet, where there's no mouse to use the arrows.
+  // Only reacts once a swipe is clearly more horizontal than vertical
+  // (SWIPE_DIRECTION_SLOP), so a normal up/down page scroll that starts
+  // on the hero isn't mistaken for a slide change; SWIPE_THRESHOLD_PX is
+  // how far (in px) a touch has to travel horizontally to count as a
+  // deliberate swipe rather than an accidental brush/tap.
+  const SWIPE_THRESHOLD_PX = 40;
+  const SWIPE_DIRECTION_SLOP = 1.2; // horizontal travel must exceed vertical by this factor
+  let heroTouchStartX = 0;
+  let heroTouchStartY = 0;
+
+  heroCarousel.addEventListener('touchstart', (e) => {
+    const touch = e.changedTouches[0];
+    heroTouchStartX = touch.clientX;
+    heroTouchStartY = touch.clientY;
+  }, { passive: true });
+
+  heroCarousel.addEventListener('touchend', (e) => {
+    const touch = e.changedTouches[0];
+    const deltaX = touch.clientX - heroTouchStartX;
+    const deltaY = touch.clientY - heroTouchStartY;
+
+    if (Math.abs(deltaX) < SWIPE_THRESHOLD_PX) return; // too short to count as a swipe
+    if (Math.abs(deltaX) < Math.abs(deltaY) * SWIPE_DIRECTION_SLOP) return; // was more of a vertical scroll
+
+    if (deltaX < 0) {
+      nextHeroSlide(); // swiped left -> advance
+    } else {
+      prevHeroSlide(); // swiped right -> go back
+    }
+    startHeroAutoplay();
+  }, { passive: true });
 }
 
 
