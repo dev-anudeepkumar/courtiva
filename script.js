@@ -332,7 +332,7 @@ function setActiveSection(section) {
   onScroll(); // header text color depends on which section is showing
   // Explicit behavior:'instant' here overrides the site's global
   // scroll-behavior:smooth (see style.css, html{}) — that CSS rule is
-  // great for anchor links like the hero's "Shop Now" button, but an
+  // great for anchor links like the hero's "Explore Collection" button, but an
   // animated scroll taking time to finish was exactly what confused the
   // scroll-reveal system on the About Us page: it was measuring what's
   // "in view" before the animated scroll had actually finished landing
