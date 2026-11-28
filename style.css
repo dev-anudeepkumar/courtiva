@@ -164,7 +164,9 @@ header.scrolled{
 .nav{
   display:grid;
   grid-template-columns:auto 1fr auto; /* logo | centered nav | icons — logo/icons keep their natural width, nav gets the rest and is centered within it */
-  align-items:center;gap:24px;
+  align-items:center;gap:36px; /* was 24px — the new wordmark logo (media/images/logo-courtiva.png) is
+     proportionally wider than the old one at the same height, so the old 24px gap read as cramped
+     against the nav links; 36px restores comfortable breathing room on both sides of the nav. */
   max-width:var(--maxw);margin:0 auto;padding:18px 40px;
 }
 .logo{
@@ -172,7 +174,8 @@ header.scrolled{
   justify-self:start; /* pins the logo to the far left of its grid cell */
 }
 .logo img{
-  height:38px;width:auto;display:block;
+  height:30px;width:auto;display:block; /* was 38px — trimmed down to keep the new, visually
+     heavier wordmark from dominating the header next to the nav links/icons. */
   transition:opacity .25s;
 }
 .logo:hover img{opacity:.8;}
