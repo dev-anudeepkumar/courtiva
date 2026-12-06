@@ -2076,3 +2076,675 @@ RECENTLY ADDED FEATURES (for reference)
        in "About Us" heading text) and don't look like a drop-in fit for
        this specific 900x1100 portrait slot — flagging rather than
        swapping one placeholder for a possibly-wrong image.
+
+
+62. FIXED: "Contact" link in the header was dropping visitors at the
+    bottom of the page with nothing useful there; "Need Help?" is now
+    its own page instead of living inside Inquiries
+    (2026-11-16, follow-up to version 4)
+    -> Real, confirmed cause: "Contact" was `<a href="#footer">Contact
+       </a>` — a same-page anchor scroll straight down to the footer.
+       That footer, after this round's earlier change removed its
+       Policy/Connect/Need Help columns, now holds only the payment
+       badges and the copyright line — so clicking "Contact" correctly
+       scrolled to the bottom of the page, but landed on nothing a
+       visitor was looking for. Reported as "moving the page to the
+       bottom," which is exactly what it was doing.
+    -> Fix: "Contact" is now its own page (data-page="Contact" in
+       #pageSources), opened the same way About / Our Philosophy /
+       Fabric / Inquiries already are — no more anchor-scrolling
+       anywhere on the site. It holds the "Need Help?" content
+       (customer service blurb, Hours, WhatsApp, Courtiva Care email)
+       that this round had briefly placed on the Inquiries page
+       alongside Connect; it's now moved out of Inquiries and onto
+       this dedicated Contact page instead of staying duplicated in
+       both places. Inquiries keeps "Connect" (the social links) on
+       its own.
+    -> index.html: both header "Contact" links (desktop + mobile nav)
+       changed from `href="#footer"` to `data-page="Contact"`. No new
+       JS needed — the same generic Pages click handler
+       (document.querySelectorAll('a[data-page]') in script.js)
+       already covers it.
+    -> style.css: added .page-contact rules — a narrower content
+       column (max-width:420px, this page is just a few short lines)
+       and the <strong> labels (Hours/WhatsApp/Courtiva Care) styled
+       as small uppercase labels above their value, matching how they
+       looked in the old footer, plus an underlined link style for
+       "Chat with us" (the global site default removes underlines
+       from links; this page's one link needs to read as clickable).
+    -> Tested directly: clicking "Contact" in both the desktop nav and
+       the mobile nav lands on the new page with the page scrolled to
+       the top (not the bottom) — confirmed window.scrollY is 0
+       immediately after, at both 1400px and 390px widths. Confirmed
+       zero console/page errors, confirmed the 9-link desktop nav
+       still doesn't overflow with Contact now rendering as a
+       data-page link instead of a plain anchor, and confirmed
+       "Need Help?" no longer appears anywhere on the Inquiries page
+       while "Connect" still does.
+
+
+63. Connect added to the Contact page too
+    (2026-11-16, follow-up to #62)
+    -> The Contact page added in #62 held only "Need Help?" (Hours /
+       WhatsApp / Courtiva Care). "Connect" (TikTok/Instagram/Facebook)
+       now sits below it on that same page as well, separated by a
+       thin divider — it's not moved away from Inquiries, just also
+       shown here; Inquiries still has it too.
+    -> Reuses the exact same markup and .inquiries-socials icon-circle
+       styling the Inquiries page's Connect block already uses, so the
+       two look identical. Two small CSS overrides were needed in the
+       new .page-contact rules so this page's plain-link styling
+       (underline, ink-soft color — added in #62 for "Chat with us")
+       doesn't bleed onto these icon buttons, which should keep their
+       own look instead.
+    -> Tested directly: Contact page's body text now contains "Connect"
+       with exactly 3 working social icon links, Inquiries page still
+       has its own "Connect" block unaffected, zero console/page
+       errors.
+
+
+64. Inquiries page E-Mail card updated to Kashmira.wadekar@courtiva.sg
+    (2026-11-16)
+    -> Was care@courtiva.sg. Also updated the one other place that
+       address appeared — the inquiry form's error-fallback message
+       in script.js ("email care@courtiva.sg directly" ->
+       Kashmira.wadekar@courtiva.sg), so the two don't disagree.
+       Confirmed no other instance of care@courtiva.sg remains
+       anywhere in index.html/style.css/script.js.
+
+
+65. Reduced the gap between the Our Brand Pillars cards
+    (2026-11-18)
+    -> .ab-pillars-grid gap in style.css: 28px -> 18px. Only affects
+       the horizontal/vertical spacing between the three Brand Pillars
+       cards (Recovery / Wellness / Luxury Comfort) on the Our
+       Philosophy page; the Fabric page's grid (same .ab-pillars-grid
+       class, different cards) gets the same tighter gap too, since
+       it's one shared rule — kept them consistent rather than
+       special-casing one grid over the other.
+
+
+66. Client-edited index.html adopted as the new standard file
+    (2026-11-18)
+    -> The client sent their own edited copy of index.html and asked
+       for it to replace the working file going forward. Adopted as
+       the new baseline, with two small fixes made before delivering
+       it back (both look like unintentional slips in a hand-edit,
+       not deliberate choices — flagged to the client separately):
+         1. The About page's founder-story image path had been
+            changed from about-hero.jpg to about-hero.png — but only
+            the .jpg file actually exists in media/images/, so this
+            would have shown a broken image. Changed back to .jpg.
+         2. The mobile nav (#mobileNav) hadn't been updated to match
+            the desktop nav's edits: it was still showing "Collection
+            / About / Our Philosophy / Fabric / Inquiries" (the old
+            labels) and was missing a "Contact" link altogether,
+            which would have made the Contact page unreachable on
+            phones entirely. Brought in line with the desktop nav:
+            same labels (The Courtiva Story / Behind The Court / The
+            Innovation Within / Get In Touch), same links, Contact
+            added, and "Collection" dropped to match (the internal
+            Shop/Collection page is still reachable from both desktop
+            and mobile via the hero's "Explore Collection" button,
+            class="navlink-shop" — that wasn't touched).
+    -> Confirmed working as part of the same edit, not changed: the
+       client's own intentional changes carried through cleanly —
+       page title ("COURTIVA — Contemporary Fashion"), the renamed
+       nav labels, "Collection" dropped from the header, and
+       window.HIDE_PRODUCT_PRICES flipped to true (prices now hidden
+       sitewide on product cards, Quick View, the Product Page, cart,
+       and wishlist — confirmed via body.prices-hidden + the actual
+       price elements measuring 0×0 / display:none, not just the flag
+       being set).
+    -> FLAGGED, NOT CHANGED: inside the Inquiries page, the
+       .inquiries-extra block (which held "Connect" as of round #63)
+       was replaced with a new block headed "Contact" that nests a
+       stray data-page="Contact" div containing only part of the real
+       Contact page's text (the customer-service line, Hours,
+       WhatsApp) — missing the "Courtiva Care" email line and the
+       Connect social icons that are on the actual Contact page. The
+       data-page="Contact" attribute here does nothing functionally
+       (script.js's Pages lookup is scoped to #pageSources only, via
+       pageSources.querySelector(...), so this nested copy is invisible
+       to that system) — it just renders literally, as plain unstyled
+       paragraphs, directly on the Inquiries page. Left exactly as
+       received rather than guessed at, since whether this is a
+       half-finished edit to remove, or content to flesh out and
+       restyle properly, is the client's call.
+
+67. Five-item cleanup round (2026-11-18)
+    Client's own words: "1. about-hero.png is the picture to be
+    displayed in courtiva story. 2. Removed collection knowingly,
+    hence remove wish list functionality as well. 3. clean up unused
+    code from the file. 4. contact is now integrated as part of get
+    in touch page. Add missing tags to make it look and feel smooth.
+    5. Remove payment tags such as amex,visa,etc. Make the social
+    media footer in left and all rights text to right. Make footer a
+    single line instead of 2 lines."
+
+    1. ABOUT-HERO IMAGE, STILL A PLACEHOLDER — READ THIS ONE.
+       media/images/about-hero.jpg was converted to
+       media/images/about-hero.png (same picture, new file/extension)
+       and the About page's <img> now points to the .png file, as
+       asked. BUT: that file itself is, and always was, a plain
+       placeholder graphic — a tan rectangle reading "ABOUT US HERO
+       PHOTO / REPLACE THIS IMAGE / 900 x 1100 px / about-hero.jpg" —
+       not a real photo. There is no real photo anywhere in the
+       uploaded files sized/cropped for this portrait slot: the two
+       ABOUT-1.png / ABOUT-2.png files attached this round turned out
+       to be exact duplicates of media/images/about-1.png and
+       about-2.png already in the project (same byte-for-byte
+       content, confirmed by checksum) — about-1.png is a real photo
+       but landscape (1350×700) with "About Us" heading text baked
+       into it, and about-2.png is a pure text slide (the founder
+       letter), so neither drops cleanly into this portrait spot
+       either. Bottom line: the filename/extension is fixed, but the
+       actual picture on the Courtiva Story page is still a
+       placeholder — a real 900×1100-ish portrait photo needs to be
+       supplied and swapped in at media/images/about-hero.png.
+    2. Wishlist functionality fully removed (not just hidden), since
+       Collection was already dropped from the header on purpose:
+       - Header: the heart-icon wishlist button + its count badge
+         (#wishlistButton/#wishlistCount) deleted.
+       - Every product card's heart icon (the wishlist-icon-btn in
+         renderShopCardHTML, Shop grid + Related Products + Recently
+         Viewed) deleted.
+       - Quick View's "Add to Wishlist" button deleted.
+       - Product Page's "Add to Wishlist" button deleted.
+       - The entire standalone Wishlist page (#wishlistContent, its
+         table/share-link UI) deleted.
+       - script.js: all wishlist state/storage/rendering code removed
+         (loadWishlist/saveWishlist/isWishlisted/toggleWishlist/
+         syncWishlistIcons/updateWishlistBadge/updateWishlistUI/
+         renderWishlistRow/renderWishlistPage/showWishlist/
+         restoreWishlistFromUrl, the localStorage key, and every
+         listener tied to the removed buttons), plus the matching CSS
+         (.wishlist-icon-btn, the whole "WISHLIST PAGE" CSS section,
+         and the dead "hide prices" rule for .wishlist-col-price).
+       Cart/checkout is untouched — Add to Cart, Quick View, Share,
+       and the cart drawer all still work exactly as before.
+    3. Unused code cleanup — removed, since all were confirmed (by
+       searching every file) to have zero remaining references:
+       - style.css: the long-dead "BRANDS (marquee)" / "FEATURES ROW"
+         / "PROMO BLOCKS" / "PHILOSOPHY" / "philosophy-banner" block
+         (leftover from homepage sections removed in earlier rounds —
+         this was already flagged as unused in round 61's note but
+         left in "just in case"; now actually removed), the
+         .footer-top/.footer-links/.contact column styles (same
+         status — dead since Policy/Connect/Need Help left the
+         footer), the Featured Products ".featured"/".tabs"/".tab"
+         styles and the Quick-View+Add-to-Cart ".card-actions" button
+         styles (the homepage's Featured Products section itself was
+         removed from index.html rounds ago; #featuredGrid hasn't
+         existed since, so this CSS and its script.js counterpart —
+         renderFeaturedCardHTML(), the featuredGrid constant, and the
+         "Featured / New / Top Rated" tab-switching listener — were
+         rendering nothing and doing nothing).
+       - The now-redundant standalone Contact page and its CSS
+         (.page-contact, .contact-page-connect) — see #4 below.
+    4. Contact folded into the Inquiries ("Get In Touch") page:
+       - The standalone Contact page (data-page="Contact" in
+         #pageSources) and its two header links (desktop nav +
+         mobile nav) are gone — Contact only ever existed to hold
+         this content, and the client confirmed it's now meant to
+         live on the Get In Touch page instead.
+       - The Inquiries page's .inquiries-extra block — previously a
+         half-finished nested data-page="Contact" div with plain,
+         unstyled paragraphs missing the Courtiva Care line and the
+         Connect icons (flagged, not touched, in round 66) — is now
+         two properly structured, consistently styled
+         .inquiries-extra-block panels: "Need Help?" (customer
+         service line, Hours, WhatsApp, Courtiva Care — each using
+         the existing <strong> label + text pattern already defined
+         for this block in style.css) and "Connect" (the same social
+         icons as before, in .inquiries-socials). No new CSS was
+         needed — this reuses the .inquiries-extra/.inquiries-extra-
+         block/.inquiries-socials rules already in style.css from
+         when Connect lived here on its own.
+    5. Footer: no payment-badge markup actually existed in index.html
+       by this point (that content had already come out in an earlier
+       round), but the CSS for it (.payments/.payments span) was
+       still sitting in style.css unused — removed. The footer itself
+       is now a single row (one .footer-bottom wrap instead of a
+       .footer-bottom block followed by a separate .footer-note
+       block): social icons on the left, "© 2026 Courtiva. All rights
+       reserved." on the right, via justify-content:space-between —
+       confirmed holding as one row (not wrapping to two lines) at
+       1400px, 834px, and 390px wide.
+
+    Tested with Playwright at 1400×900 (desktop), 834×1112 (tablet),
+    and 390×844 (phone): zero console errors/pageerrors/failed
+    requests at any width; header/mobile nav both show the expected 7
+    links with no Contact entry; no wishlist button/icons/page exist
+    anywhere in the DOM; the Get In Touch page's Need Help + Connect
+    render correctly with the right text and 3 working social links;
+    the Shop → Product Page flow (no wishlist icon, Share still
+    works) is unaffected; the footer measures as a single row with
+    socials left of the copyright text at all three widths.
+
+68. Footer made smaller (2026-11-18)
+    Client feedback: "reduce the size of the footer. It looks big."
+    footer{padding-top:26px} removed (the .footer-bottom row below it
+    already has its own padding, so this was adding extra height on
+    top), .footer-bottom's own padding cut from 26px to 16px, the
+    social icon circles shrunk from 32px to 26px (icon glyphs 14px to
+    12px) with a tighter 10px gap instead of 14px, and the copyright
+    text dropped from 11px to 10px. Also cleaned up: the narrow-phone
+    breakpoint (max-width:560px) had its own leftover
+    .footer-top/.brands overrides from before those elements existed
+    in the markup, plus a .footer-bottom override that centered
+    everything instead of keeping socials-left/copyright-right — all
+    replaced with just a smaller-padding version of the single-row
+    layout, so it stays one compact line at every width instead of
+    recentering on small phones.
+    Confirmed via Playwright at 1400px/834px/390px: still one row
+    (no wrap), socials left of the copyright text at all three, and
+    noticeably shorter than before — no console errors.
+
+69. Caption added below the About page hero image (2026-11-18)
+    Client's own words: "Add Kashmira Wadekar, Founder, Courtiva text
+    below the about-us.png". Added a small centered caption under the
+    image in the Courtiva Story page's founder-story section
+    (.ab-split-media), reading "Kashmira Wadekar" / "Founder,
+    Courtiva" on two lines. New CSS class: .ab-split-media-caption
+    (small, muted ink-soft text, 14px top margin from the image).
+    Still applies to the current image there, which — per note #67 —
+    is a placeholder graphic, not a real photo yet.
+    Confirmed via Playwright: caption text reads correctly, no
+    console errors.
+
+70. Connect removed from the Get In Touch page (2026-11-18)
+    Client's own words: "remove connect from get in touch page."
+    The "Connect" block (TikTok/Instagram/Facebook icons) added to
+    the Inquiries ("Get In Touch") page in round #67 is removed —
+    that page now shows only "Need Help?" below the E-Mail/Location
+    cards. The social icons aren't lost: they're still on every page
+    in the site footer (.socials), which is untouched. Also removed
+    the now-fully-unused .inquiries-socials CSS (it had no other
+    caller left once this was its only use).
+    Confirmed via Playwright: no "Connect" heading or icons remain on
+    the page, "Need Help?" content is intact, zero console errors.
+
+71. Hero banner images replaced + two new slides added (2026-11-18)
+    Client's own words, with 5 images attached:
+    "viora-aurelia.png - More Than a Place to Play
+     cleo_zelie_roselle.png - Where the Court Meets Couture
+     sena_coffe.png - Ace Your Court Style
+     viora_golf.png - Elegance in Every Swing
+     ZELIE.png - Play Bold. Dress Bolder."
+    The hero carousel used to have 3 slides (B1/B2/B3.png). It now has
+    5: the first 3 slides keep their existing captions but now show
+    the client's new photos (cleo_zelie_roselle.png, sena_coffee.png,
+    viora_aurelia.png — saved into media/images/ under those exact
+    names), and 2 new slides were added for viora_golf.png and
+    ZELIE.png with their captions ("Elegance in Every Swing" / "Play
+    Bold. Dress Bolder."). Two more dot buttons were added to match
+    (#heroDots now has 5). script.js needed NO changes — the carousel
+    already drives itself off however many .hero-slide/.hero-dot
+    elements actually exist in the markup (heroSlides.length), so it
+    picked up 5 slides automatically.
+    Each slide's caption position (.hero-content-1 through -5) was
+    re-tuned in style.css to sit over open, uncluttered parts of its
+    *new* photo (the old percentages were tuned for the old B1/B2/B3
+    photos' compositions and wouldn't necessarily still land somewhere
+    clean on different photos) — checked slide-by-slide via
+    screenshots so the caption doesn't sit across a face or busy
+    detail on any of the 5. Slide 1's old special yellow tagline color
+    (needed because the old B1 photo had a pale background) was
+    removed since the new photo doesn't need it — all 5 slides now use
+    the same white tagline + shadow. The old B1.png/B2.png/B3.png
+    files are left in media/images/ (unused, but not deleted, in case
+    they're wanted again) since nothing in index.html/style.css/
+    script.js references them anymore.
+    Confirmed via Playwright: 5 slides and 5 dots exist; clicking each
+    dot shows the correct image + caption pair; all 5 images load
+    (naturalWidth > 0); zero console errors or failed requests; and
+    checked visually by screenshot, desktop and mobile, that no
+    caption overlaps a face or important part of its photo.
+
+72. Hero images looking "stretched" + bold founder caption (2026-11-18)
+------------------------------------------------------------------------
+a) Hero image stretching fix:
+   - object-fit:cover on .hero img was correctly applied and never distorts
+     an image's proportions - what looked like "stretching" was actually
+     heavy upscaling + cropping.
+   - Root cause: .hero{aspect-ratio:1350/700;} (~1.93:1) was hardcoded for
+     the old B1/B2/B3 photos. The new 5 hero photos are much closer to
+     16:9 (~1.78:1) - 3 of them (sena_coffee, viora_aurelia, viora_golf)
+     are exactly 1672x941 = 16:9, the other 2 (cleo_zelie_roselle, ZELIE)
+     are 1536x1024 = 3:2. The old wider box forced every photo to be
+     scaled up and cropped more than necessary to fill it, which read as
+     soft/stretched, especially on wide monitors.
+   - Fix: changed .hero{aspect-ratio:1350/700;} to aspect-ratio:16/9,
+     which exactly matches 3 of 5 photos and needs much less upscale/crop
+     for the other 2.
+   - Verified via Playwright: box ratio is now 1.778 for all slides
+     (previously 1.929 - a forced mismatch for every single photo).
+     Re-checked all 5 slides' captions at 1400x900 after the change -
+     no caption overlaps a face or busy detail on any slide.
+   - Note: for maximum sharpness on very large/4K monitors, source photos
+     closer to ~2400px wide would need even less upscaling - the current
+     ~1536-1672px sources are good but not unlimited headroom.
+
+b) Bold founder caption:
+   - On the Courtiva Story page, "Kashmira Wadekar" (directly below the
+     about-hero.png photo) is now wrapped in <strong> so it renders bold,
+     while "Founder, Courtiva" on the line below stays normal weight.
+   - Verified visually via Playwright screenshot.
+
+73. Header links break on refresh - added URL routing (2026-11-18)
+------------------------------------------------------------------------
+Reported: navigating to any header link, then refreshing the page, always
+lands back on Home.
+
+Root cause: the site's page-switching (showPage/showHome/showShop/
+showInquiries in script.js) only ever flips which section is visible in
+memory - it never changed the address bar. So the links themselves always
+worked (clicking them did switch sections correctly), but the URL stayed
+at "/" the whole time. A refresh reloads index.html from scratch, which
+always initializes to Home, with no way to know a sub-page had been open.
+
+Fix: added lightweight hash-based routing in script.js.
+   - showPage()/showHome()/showShop()/showInquiries() now each also write
+     a matching address-bar hash via history.pushState (no reload, no
+     network request): "#page/About", "#page/Our%20Philosophy",
+     "#page/Fabric", "#shop", "#inquiries", or "" for Home.
+   - A new routeFromHash() reads that hash back and shows the matching
+     section. It runs once when the page first loads (so a refresh, or a
+     bookmarked/shared link with a hash, lands on the right page instead
+     of Home) and again on every browser Back/Forward click (via a
+     "popstate" listener), so those buttons now move between sections
+     too instead of leaving the page stuck.
+   - Note: the header's own "Shop" link intentionally points to the
+     external hitpay.shop storefront (per an earlier request), so it
+     isn't part of this in-page routing - this only covers The Courtiva
+     Story, Behind The Court, The Innovation Within, and Get In Touch,
+     plus the internal Collection/Shop page reached from hero "Explore
+     Collection" buttons.
+   - Verified via Playwright: clicked each header link, reloaded on each
+     one, and confirmed the correct page stays showing every time; also
+     tested browser Back/Forward across Home/Fabric/Shop and confirmed
+     each moves to the right section. Zero console errors throughout.
+
+74. Hero button: "Explore Collection" -> "Shop Now", opens Shop link (2026-11-18)
+------------------------------------------------------------------------
+All 5 hero slide buttons changed from "Explore Collection" (which opened
+the internal Collection/Shop page) to "Shop Now", which now opens the
+external storefront (https://hitpay.shop/courtivabykash) in a new tab -
+the same link the header's "Shop" nav item already uses.
+   - Removed the navlink-shop class from these 5 buttons (that class is
+     what triggered the internal Collection page) and gave them a direct
+     href + target="_blank" instead.
+   - Verified via Playwright: button text is "Shop Now" on all 5 slides,
+     href/target are correct, clicking opens a new tab to the storefront
+     while the main page stays put. Zero console errors.
+
+75. Tagline position tweaks on hero slides (2026-11-18)
+------------------------------------------------------------------------
+Applied the client-provided style.css's updated .hero-content-N position
+values as the new base (only change in the file was these 5 rules):
+   Slide 1: bottom 14% -> 20%
+   Slide 2: left 7% -> 63%, bottom 58% -> 53%
+   Slide 3: left 7% -> 8%, bottom 62% -> 57%
+   Slide 4: left 7% -> 10%, bottom 16% -> 20%
+   Slide 5: left 7% -> 10% (bottom unchanged at 66%)
+Verified via Playwright: all 5 slides still show the correct tagline for
+their photo, images load, zero console/request errors.
+
+76. Shop links now open in the same tab, not a new one (2026-11-18)
+------------------------------------------------------------------------
+Removed target="_blank" rel="noopener" from every link that points to the
+HitPay storefront (https://hitpay.shop/courtivabykash) so clicking "Shop"
+or "Shop Now" now navigates the current tab there instead of opening a
+second tab. Affected: the header "Shop" nav link, the mobile menu "Shop"
+link, and all 5 hero "Shop Now" buttons (7 links total). Social links
+(WhatsApp, TikTok, Instagram, Facebook) were left untouched and still
+open in a new tab.
+Verified via Playwright: all 7 hitpay.shop links now report target: null.
+
+77. Fixed About-page founder photo cropping on iPad; loaded real photo (2026-11-19)
+------------------------------------------------------------------------
+Root cause: .ab-split-media img had a fixed height (520px desktop / 380px
+on the <=860px "mobile" breakpoint) with object-fit:cover and width:100%.
+Between roughly 560-860px wide, the container stays nearly full-width
+while the image height is pinned at 380px, producing a very wide/short
+box — cover-cropping the portrait photo down to a thin horizontal strip
+(mostly the torso, with the head and lower body cut off). This is what
+showed up as "cropped" on iPad (768-834px wide), while phone (~390px)
+and desktop/landscape iPad (>=860px, using the 520px height) looked fine
+because their boxes happened to sit close to the photo's own proportions.
+Fix: replaced the fixed height with aspect-ratio (matching the photo's
+real 1063x1227 proportions) on the image itself, so it scales correctly
+at every width instead of only the two widths the old fixed heights
+suited. Desktop keeps a max-height:520px cap; the stacked layout caps
+width at 420px and centers it instead of stretching full-width.
+Also swapped in the actual founder photo (previously still the
+"ABOUT US HERO PHOTO — REPLACE THIS IMAGE" placeholder graphic):
+saved as media/images/about-hero.jpg (JPEG, ~153KB vs. ~1.2MB as a
+flattened PNG), index.html's <img src> and alt text updated to match.
+Verified via Playwright across 6 viewports (desktop 1440, iPad portrait
+768 & 820, iPad landscape 1024 & 1180, phone 390): the rendered box's
+aspect ratio now matches the photo's natural ratio (0.866) at every
+width, so there's no more distortion/crop anywhere in the range.
+
+78. Mobile/tablet header swap, hero button text, spacing, carousel speed + swipe (2026-11-27)
+------------------------------------------------------------------------
+Five client-reported fixes, all in index.html / style.css / script.js:
+
+1. Logo <-> hamburger swap (mobile/tablet only, <=980px wide): the burger
+   button now sits on the left and the Courtiva logo on the right —
+   the reverse of the desktop left-logo/right-icons layout. Done with
+   `order` + `justify-self` on the two flex/grid items inside the
+   @media(max-width:980px) block already used for the mobile nav, so
+   desktop (>980px) is untouched.
+2. All 5 hero "Shop Now" buttons changed back to "Explore Collection"
+   (still link out to the HitPay storefront, unchanged).
+3. More breathing room between the hero CTA button and the carousel's
+   nav dots: bottom offset raised from 90px to 112px at phone widths
+   (<=560px) and from 112px to 132px at tablet widths (<=1100px) — the
+   dots themselves stay anchored at bottom:78px, so this only widens
+   the gap above them.
+4. Hero carousel autoplay interval dropped from 6000ms to 3000ms
+   (HERO_INTERVAL in script.js) — applies everywhere (one shared
+   constant, not a separate mobile value), so web and mobile both now
+   auto-advance every 3 seconds.
+5. Added touch-swipe support to the hero carousel: swiping left/right
+   on the hero now advances/returns a slide, alongside the existing
+   autoplay timer, dots and arrow buttons (any of which still resets
+   the autoplay timer the same way as before). A swipe only registers
+   past a ~40px horizontal threshold and only when it's clearly more
+   horizontal than vertical, so an ordinary vertical page scroll that
+   starts over the hero image isn't misread as a slide change.
+
+Verified via Playwright at desktop (1440), tablet portrait (820),
+tablet landscape (1024), and phone (390): header swap only applies
+<=980px as intended, button text/spacing correct at every width,
+autoplay advances within ~3.4s, swipe left/right changes slides,
+and a vertical-only touch gesture correctly leaves the slide alone.
+Zero console errors across all four.
+
+Re: linking the "Send" button on Get In Touch to email — this was
+already fully built in an earlier session and needs no further coding:
+- The form (#inquiriesForm in index.html) already POSTs its fields to
+  POST /api/send-inquiry on the backend (see script.js, search
+  "inquiriesForm").
+- backend/server.js's /api/send-inquiry route already emails those
+  fields via Resend to Kashmira.wadekar@courtiva.sg (the default
+  INQUIRY_TO_EMAIL if that env var isn't set).
+- The only reason it's not sending real emails right now: the backend
+  hasn't been deployed anywhere yet, so index.html's
+  `window.HITPAY_BACKEND_URL` is still `null` (search for it near the
+  top of index.html). See backend/README.md's "Setting up the inquiry
+  email" section for the 3 steps to turn this on for real: deploy
+  backend/ to any Node host, set RESEND_API_KEY there (free at
+  resend.com), then point HITPAY_BACKEND_URL at that host's URL.
+
+79. Full recheck of README #78's changes (2026-11-27)
+------------------------------------------------------------------------
+Re-verified all 5 fixes from #78, plus re-checked #76/#77 weren't
+disturbed. Found and fixed one issue:
+ - A stray code comment in script.js still referenced the hero button
+   by its old "Shop Now" text; updated it to "Explore Collection" so
+   the comment matches the actual button text (cosmetic only, no
+   behavior change).
+Everything else held up under a second pass:
+ - Header swap: confirmed burger-left/logo-right only applies <=980px
+   wide (tablet portrait 820, phone 360 & 390); desktop (1440) and
+   tablet landscape (1024, >980px) correctly keep the normal desktop
+   nav. Mobile menu still opens/closes correctly after the swap.
+ - Button-to-dots gap: re-tested across all 5 hero slides individually
+   (not just slide 1) at tablet and phone widths — consistently ~46px
+   (tablet) / ~25-26px (phone) now, versus the original ~0-4px.
+ - Carousel: autoplay still advances every ~3s; swipe left/right still
+   changes slides; a vertical-only touch gesture still correctly
+   leaves the slide alone (doesn't fight page scrolling).
+ - HTML/CSS/JS: ran a full proper tag-balance check on index.html
+   (not just a naive count) and a brace-balance check on style.css —
+   both clean. node --check on script.js passes. Zero console/page
+   errors across 5 viewports (1440, 1024, 820, 390, 360).
+ - Confirmed #76 (same-tab Shop links) and #77 (About page photo) are
+   both still intact and untouched by this round of changes.
+
+80. Swapped in the new logo file (2026-11-28)
+------------------------------------------------------------------------
+Replaced media/images/logo-courtiva.png with the new logo the client
+attached, keeping the same filename so no index.html/style.css change
+was needed — the header already renders it at a fixed height:38px
+(width:auto) via the existing .logo img rule, so it automatically
+matches the old logo's on-screen size.
+Checked this wasn't just a coincidence: measured the actual wordmark's
+pixel height against its own canvas height for both files (ignoring
+each PNG's transparent padding) — old was 97.7% of its canvas, new is
+96.0% of its canvas, a <2% difference — so the lettering renders at
+essentially the same visual height as before, not just the same image
+box height. The new file is also natively wider relative to its height
+(canvas ratio 4:1 vs the old file's 2.6:1, i.e. a different typeface
+proportion), so it's a bit wider on screen at that same 38px height —
+expected given it's a different design, not a sizing bug.
+Old logo kept as media/images/logo-courtiva-old-backup.png in case the
+client wants to revert.
+Verified via Playwright on desktop (1440px, logo renders at 152x38px)
+and tablet (820px, post header-swap layout) — clean, no clipping,
+no distortion, same vertical alignment as before.
+
+81. Fixed logo/header crowding after the new logo swap (2026-11-28)
+------------------------------------------------------------------------
+Client feedback: after the new logo (#80) went in, the header "didn't
+look aesthetic" and asked for it to either match the old logo's size
+or have the header rebalanced for symmetry across web/mobile/tablet.
+
+Root cause: the new wordmark's canvas is proportionally wider than the
+old one (4:1 vs 2.6:1). At the old fixed height:38px, it rendered
+152px wide on screen vs the old logo's ~100px — 52px wider — while the
+`.nav` grid's gap between the logo column and the nav-links column
+stayed at a fixed 24px. The extra width ate directly into that gap, so
+the logo visually crowded the nav links on desktop even though nothing
+was actually overlapping.
+
+Tested multiple fixes side by side with temporary CSS swaps + Playwright
+screenshots (restoring the real file between each test, verified via
+diff): logo heights of 38/32/30/27/25px alone, and combined
+height+gap combinations. Height alone either still looked crowded
+(32px) or started to feel undersized next to the nav text (25-27px).
+The best balance was height:30px + nav gap:36px together — the logo
+shrinks just enough to stop dominating, and the extra 12px of gap
+restores clear breathing room on both sides of the centered nav links.
+
+Changed in style.css:
+ - .nav { gap: 24px -> 36px }
+ - .logo img { height: 38px -> 30px }
+(.logo's justify-self:start and the grid's auto/1fr/auto column
+layout are unchanged — only the two values above moved.)
+
+This only affects the desktop/wide nav layout. The mobile/tablet
+header (<=980px, where the logo and hamburger sit at opposite edges
+via order/justify-self from #78) was already fine and needed no
+change, but was re-checked anyway to confirm the larger gap value
+didn't introduce any new issue there.
+
+Verified via Playwright across 5 viewports on the live file (not just
+the temporary test copies): desktop 1440, tablet 820 (portrait) and
+1024 (landscape), phone 390 and 360. Logo renders at a consistent
+120x30px box in every case. Zero console/page errors. Screenshots
+confirm balanced spacing with no crowding at any width.
+
+82. Added "Collection" header tab, linked it + the hero button to the internal Collection page, and fixed "Explore The Story" redirecting home (2026-12-06)
+------------------------------------------------------------------------
+Three client requests this round:
+
+(a) Add a "Collection" tab to the header, and make sure the Collection
+    page itself is in good shape.
+
+    Turns out the Collection page already existed in full — it's the
+    same page this project has called the "Shop" page internally
+    (#shopContent: breadcrumb, sort, category filter, 9-product grid,
+    all reading from media/products/*/data.json) — it just had no
+    header link pointing at it. "Shop" in the header has only ever
+    linked out to the external HitPay storefront (hitpay.shop); this
+    internal page was built but orphaned.
+    Added a new "Collection" link (desktop nav + mobile nav) using the
+    existing .navlink-shop class/click-wiring already in script.js, so
+    no new JS was needed — same as every other .navlink-shop link on
+    the site (footer, breadcrumbs). Placed it right after "Home", ahead
+    of "Shop", so the two stay distinct: "Collection" browses the
+    internal catalog page, "Shop" goes to checkout on HitPay.
+
+    IMPORTANT — this still needs real product photos before it's ready
+    to send traffic to: all 9 product images in media/products/ are
+    literally the placeholder graphic ("REPLACE THIS IMAGE / 500x650
+    px"), not real photography. Everything else about the page (names,
+    prices, descriptions, category filtering, sorting) is real,
+    finished content. Please send real photos for these 9 products (at
+    roughly 500x650px portrait, matching the existing placeholder
+    dimensions) and I'll drop them straight into each product's folder.
+
+(b) Hero banner's "Explore Collection" button (all 5 slides) used to
+    link out to hitpay.shop directly. Changed it to the same
+    .navlink-shop wiring as the new header tab, so it now opens the
+    internal Collection page above instead.
+
+(c) Fixed "Explore The Story" button (About page hero) redirecting to
+    the homepage instead of showing the founder-story section below it.
+    Root cause: the button used a real "#ab-story" hash link. Clicking
+    it changed location.hash, and browsers fire a same-document
+    popstate event for that change (not just hashchange) — this site's
+    own router (routeFromHash() in script.js) picks up every popstate,
+    didn't recognize "ab-story" as a page/shop/inquiries route, and
+    fell through to its default case, showHome(). So the button was
+    accidentally triggering the site's own "go home" fallback.
+    Fixed by changing the button to href="#" and adding a dedicated
+    delegated click handler (script.js) that calls scrollIntoView() on
+    the #ab-story section directly, the same pattern already used for
+    the About page's FAQ accordion — no hash change, no popstate, no
+    interaction with the router at all. Confirmed via Playwright: the
+    button now scrolls to the founder-story section and the About page
+    stays open (pageVisible stayed true, homeVisible stayed false),
+    where before the same click flipped straight to the homepage.
+
+Unrelated layout fix needed because of (a): adding an 8th header link
+("Collection") meant 8 items no longer fit on one line at the old
+nav styling (38px gap, 12px/.14em links) — even at full desktop width,
+since the nav column tops out at ~1008px once the page's own
+max-width cap kicks in. Multi-word links were silently wrapping onto a
+second line, unevenly (only the longer labels wrapped), which made the
+header a ragged, inconsistent height depending on viewport width.
+Tightened nav spacing (gap 38px->16px) and link styling
+(12px/.14em -> 11px/.07em, white-space:nowrap added now that it
+actually fits) so all 8 sit on one clean line. Also split the
+nav-collapse breakpoint (burger menu takes over) out from the general
+980px tablet breakpoint into its own, slightly wider one at 1080px —
+needed so there's still comfortable margin in the in-between
+tablet/small-laptop range (roughly 981-1080px) rather than a hairline
+fit; everything else that used to share the 980px breakpoint (page
+grid columns, hero-arrow visibility, etc.) is untouched and still
+switches at 980px as before.
+
+Verified via Playwright: nav renders as one line with zero wrapping
+across every width from 1081px (new breakpoint edge) up to 1440px+,
+burger menu correctly takes over at 1080px and below, mobile nav panel
+shows "Collection" correctly, the Collection tab/hero button/mobile
+link all open the internal Collection page, the "Explore The Story"
+fix stays on the About page and scrolls to the right section, and the
+Home/About pages show no header-overlap regression. Zero console/page
+errors. node --check on script.js passes; HTML tag balance and CSS
+brace balance both clean.

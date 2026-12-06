@@ -319,6 +319,24 @@ document.addEventListener('click', (event) => {
   header.closest('.ab-faq-item').classList.toggle('open');
 });
 
+// "Explore The Story" button on the About page (see .ab-story-link in
+// index.html) scrolls down to the founder-story section in place, rather
+// than using a real "#ab-story" hash link as it did before. That real hash
+// link was the bug behind the client's report that it "redirects to the
+// homepage": clicking it changed location.hash, and browsers fire a
+// same-document popstate event for that (not just hashchange) — which
+// routeFromHash() picked up, didn't recognize "ab-story" as a route, and
+// fell through to its else-branch showHome(). Delegated on document (like
+// the FAQ accordion above) since this button only exists inside #pageBody
+// after showPage() copies the About page's content in.
+document.addEventListener('click', (event) => {
+  const storyLink = event.target.closest('.ab-story-link');
+  if (!storyLink) return;
+  event.preventDefault();
+  const target = document.getElementById('ab-story');
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 
 // ---------- 8) Switching between the homepage, a "Pages" sub-page, and the Shop page ----------
 // All three sections are siblings that get shown/hidden together, so this

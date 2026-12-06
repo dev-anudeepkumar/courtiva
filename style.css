@@ -181,10 +181,27 @@ header.scrolled{
 .logo:hover img{opacity:.8;}
 header.scrolled .navlinks a, header.scrolled .icons svg{ color:var(--ink); }
 .navlinks{
-  display:flex;gap:38px;justify-content:center; /* centers the nav links within the middle grid column */
+  /* gap was 38px — with the new "Collection" tab (2026-12-06) the desktop
+     nav grew from 7 links to 8, and at the old 38px gap + 12px/.14em link
+     styling there wasn't room for all 8 on one line even at the widest
+     screens (the centered nav column tops out at ~1008px once the page's
+     own max-width cap kicks in), so individual multi-word links were
+     silently wrapping onto a second line — unevenly, since only some
+     labels are long enough to wrap, which made the header a ragged,
+     inconsistent height. Tightened here (38px->16px gap, see .navlinks a
+     below for the matching font-size/letter-spacing trim) so all 8 fit on
+     one tidy line instead; paired with the 1080px nav-collapse breakpoint
+     below (was 980px) so there's still a comfortable margin in the
+     in-between tablet/small-laptop range rather than a hairline fit. */
+  display:flex;gap:16px;justify-content:center; /* centers the nav links within the middle grid column */
 }
 .navlinks a{
-  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  /* font-size/letter-spacing trimmed from 12px/.14em to 11px/.07em — see
+     the .navlinks gap comment above for why. white-space:nowrap added so
+     a link's own text can no longer wrap onto a second line on its own;
+     safe to add now that the tightened sizing above actually fits the
+     available width with margin, which it didn't before. */
+  font-size:11px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
   color:var(--white);
   position:relative;padding-bottom:4px;
   transition:opacity .25s;
@@ -212,7 +229,7 @@ header.scrolled .burger svg{color:var(--ink);}
 /* ---------- MOBILE NAV MENU ---------- */
 /* Hidden by default at every width; only ever shown once JS adds .open
    (see script.js, "Mobile nav menu"), and only reachable at all once
-   the burger button itself becomes visible below 980px. */
+   the burger button itself becomes visible below 1080px. */
 .mobile-nav{
   display:none;
   position:absolute;top:100%;left:0;right:0;z-index:60;
@@ -1257,7 +1274,15 @@ footer{background:var(--ink);color:#D9D4C8;}
 .footer-note{font-size:10px;color:#7A7568;}
 
 /* ---------- RESPONSIVE ---------- */
-@media(max-width:980px){
+/* Nav-collapse breakpoint — kept separate from, and wider than, the
+   general 980px tablet breakpoint below (2026-12-06, added alongside the
+   new "Collection" tab). With 8 header links now instead of 7, there's a
+   tablet/small-laptop range (roughly 981px-1080px) too narrow for the
+   tightened one-line nav (see .navlinks above) to sit comfortably, so the
+   burger menu takes over a bit earlier than the rest of the tablet layout
+   does. Everything else that used to share the 980px breakpoint with this
+   (page grid columns, hero-arrow visibility, etc.) is untouched below. */
+@media(max-width:1080px){
   .navlinks{display:none;}
   .burger{display:block;}
   /* Client request: swap the logo and the hamburger button on mobile/
@@ -1265,6 +1290,9 @@ footer{background:var(--ink);color:#D9D4C8;}
      (the opposite of the desktop left-logo/right-icons arrangement). */
   .nav-right{order:1;justify-self:start;}
   .logo{order:2;justify-self:end;}
+}
+
+@media(max-width:980px){
   .split, .men-row{grid-template-columns:1fr;}
   .men-row .split-info{order:2;}
   .men-row .split-media{order:1;}
