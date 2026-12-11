@@ -347,11 +347,6 @@ function setActiveSection(section) {
   shopContent.hidden = section !== 'shop';
   productContent.hidden = section !== 'product';
   inquiriesContent.hidden = section !== 'inquiries';
-  // Lets style.css shift #siteHeader down to make room for the Home-only
-  // announcement banner (see .announcement-bar / "body.home-active
-  // header" in style.css) — only while Home is actually the section
-  // being shown, so every other page keeps its header flush at top:0.
-  document.body.classList.toggle('home-active', section === 'home');
   onScroll(); // header text color depends on which section is showing
   // Explicit behavior:'instant' here overrides the site's global
   // scroll-behavior:smooth (see style.css, html{}) — that CSS rule is

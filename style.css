@@ -134,7 +134,16 @@
    HitPay" and "Checkout" buttons to both show at once, and the
    product rating stars to appear before a product was even opened. */
 [hidden]{display:none !important;}
-html{scroll-behavior:smooth;}
+html{
+  scroll-behavior:smooth;
+  /* Keeps any in-page scroll target (e.g. the "Explore The Story" button
+     on the About page, script.js's .ab-story-link handler) from landing
+     underneath the fixed header+banner stack — 102px is that stack's
+     full height (36px banner + the header's own ~66px), confirmed via
+     a live measurement, added 2026-12-11 when the banner became
+     permanent on every page instead of Home-only. */
+  scroll-padding-top:102px;
+}
 body{
   font-family:'Poppins', sans-serif;
   color:var(--ink);
@@ -152,7 +161,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;}
 
 /* ---------- HEADER ---------- */
 header{
-  position:fixed;top:0;left:0;right:0;z-index:100;
+  position:fixed;left:0;right:0;z-index:100;
+  /* top was 0 — now permanently pushed down by the announcement banner's
+     height (36px) below, on every page, see that block's comment for
+     the history of this value. */
+  top:36px;
   background:rgba(245,240,230,0);
   transition:background .35s ease, box-shadow .35s ease, backdrop-filter .35s ease;
 }
@@ -162,15 +175,21 @@ header.scrolled{
   box-shadow:0 1px 0 var(--line);
 }
 
-/* ---------- ANNOUNCEMENT BANNER (Home Page only) ---------- */
+/* ---------- ANNOUNCEMENT BANNER (all pages) ---------- */
 /* Client request (2026-12-11): a scrolling banner announcing the 10%
-   MERRY10 discount. Markup lives inside #homeContent in index.html (see
-   the comment there for why), fixed above the site's own fixed header
-   (header{z-index:100} above) at z-index:150. The rule right below
-   shifts the header down by this banner's height, but only while
-   body.home-active is set — toggled in setActiveSection(), script.js —
-   so inner pages (About, Shop, Product, etc.) are completely unaffected
-   and keep the header flush at top:0 exactly as before. */
+   MERRY10 discount, fixed above the site's own fixed header
+   (header{z-index:100} above) at z-index:150. Originally Home Page
+   only (markup lived inside #homeContent, and the header's "top" was
+   conditional on a body.home-active class) — widened the same day to
+   show on every page, so now it's simpler: the markup moved out to
+   index.html's <body>, directly before <header>, so it's always
+   rendered, and header{top:36px} directly above is unconditional. The
+   fixed amount this pushes everything down by (this banner's own
+   36px height, on top of the header's own height) is why every page's
+   "clears the fixed header" padding-top further down this file is
+   36px larger than it would otherwise need to be — e.g. .shop-page,
+   .product-page, .page-about/.page-our-philosophy/.page-fabric, and
+   .inquiries-page all carry a comment pointing back here. */
 .announcement-bar{
   position:fixed;top:0;left:0;right:0;z-index:150;
   height:36px;overflow:hidden;
@@ -182,7 +201,6 @@ header.scrolled{
   background:#B5433B;
   display:flex;align-items:center;
 }
-body.home-active header{top:36px;}
 
 .announcement-track{
   display:flex;width:max-content;
@@ -194,7 +212,7 @@ body.home-active header{top:36px;}
   color:var(--white);padding:0 22px;
 }
 .announcement-item strong{letter-spacing:.1em;}
-.announcement-sep{color:var(--white);font-size:9px;opacity:.7;} /* was var(--olive) — that muted gold read muddy against the new red background, switched to the same white as the message text */
+.announcement-sep{font-size:13px;line-height:1;} /* was a small diamond character (color:var(--white);font-size:9px;opacity:.7) — swapped for the 🎄 emoji on 2026-12-11 to match the MERRY10 holiday theming. Emoji glyphs render in their own fixed colors regardless of the "color" property, so that and the opacity dial were dropped; bumped the font-size up a touch (9px->13px) since the emoji reads as too small/indistinct at the old diamond's size. */
 @keyframes announcementScroll{
   from{transform:translateX(0);}
   to{transform:translateX(-50%);} /* exactly one full .announcement-set
@@ -302,7 +320,7 @@ header.scrolled .burger svg{color:var(--ink);}
 .mobile-nav-overlay.open{display:block;}
 
 /* ---------- SHOP PAGE ---------- */
-.shop-page{padding-top:80px;} /* clears the fixed header */
+.shop-page{padding-top:116px;} /* clears the fixed header — 80px plus the 36px-tall announcement banner now permanently above it, see that block's comment */
 
 .shop-promo-bar{
   background:var(--ink);color:var(--white);
@@ -707,7 +725,7 @@ header.scrolled .burger svg{color:var(--ink);}
 }
 
 /* ---------- PRODUCT OVERVIEW PAGE ---------- */
-.product-page{padding-top:110px;}
+.product-page{padding-top:146px;} /* clears the fixed header — 110px plus the 36px announcement banner, see that block's comment */
 
 .product-breadcrumb{
   font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--gray);
@@ -811,19 +829,19 @@ header.scrolled .burger svg{color:var(--ink);}
 
 @media(max-width:860px){
   .product-main{grid-template-columns:1fr;gap:36px;}
-  .product-page{padding-top:90px;}
+  .product-page{padding-top:126px;} /* 90px plus the 36px announcement banner, see that block's comment */
 }
 
 /* ---------- DYNAMIC PAGE CONTENT (About Us / Our Story / Fabric 1 / Fabric 2 / FAQ) ---------- */
 .page-content{
   min-height:80vh;
-  padding:170px 0 120px;
+  padding:206px 0 120px; /* top was 170px — 36px added to clear the announcement banner, see that block's comment */
 }
 .page-content-inner{max-width:1080px;}
 /* About gets more breathing room for extra content than the other
    Pages sub-pages, which stay at the default 760px above. */
 .page-about .page-content-inner{max-width:1080px;}
-.page-about{padding-top:90px;padding-bottom:0;} /* just clears the fixed header — the hero below supplies its own spacing */
+.page-about{padding-top:126px;padding-bottom:0;} /* clears the fixed header — the hero below supplies its own spacing. 90px plus the 36px announcement banner, see that block's comment */
 .page-about #pageEyebrow,
 .page-about #pageTitle{display:none;} /* the About hero below has its own styled title instead */
 
@@ -835,7 +853,7 @@ header.scrolled .burger svg{color:var(--ink);}
 .page-our-philosophy .page-content-inner,
 .page-fabric .page-content-inner{max-width:1080px;}
 .page-our-philosophy,
-.page-fabric{padding-top:90px;padding-bottom:0;}
+.page-fabric{padding-top:126px;padding-bottom:0;} /* 90px plus the 36px announcement banner, see that block's comment */
 .page-our-philosophy #pageEyebrow,
 .page-our-philosophy #pageTitle,
 .page-fabric #pageEyebrow,
@@ -1440,7 +1458,7 @@ body.prices-hidden .cart-subtotal-row{
 .inquiries-page{
   min-height:100vh;
   background:var(--cream);
-  padding:140px 24px 100px;
+  padding:176px 24px 100px; /* top was 140px — 36px added to clear the announcement banner, see that block's comment */
   color:var(--ink-soft);
 }
 .inquiries-wrap{
@@ -1541,6 +1559,6 @@ body.prices-hidden .cart-subtotal-row{
   .inquiries-form{padding:32px 24px;}
 }
 @media(max-width:560px){
-  .inquiries-page{padding:120px 16px 70px;}
+  .inquiries-page{padding:156px 16px 70px;} /* top was 120px — 36px added to clear the announcement banner */
   .inquiries-form-row{grid-template-columns:1fr;gap:0;}
 }

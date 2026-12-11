@@ -11,6 +11,50 @@
 </head>
 <body>
 
+<!-- Scrolling announcement banner — client request (2026-12-11).
+     Originally Home Page only (lived inside #homeContent, shown/hidden
+     with the rest of that page); widened the same day to show on every
+     page, so it now sits here instead, directly before <header>, as a
+     permanent, always-rendered element — see the comment on the
+     "header{top:36px}" rule in style.css for how the header makes room
+     for it on every page, and the "clears the fixed header" padding-top
+     comments further down style.css for how every page's own content
+     does the same.
+     The message is duplicated back-to-back in two ".announcement-set"
+     blocks so the CSS loop (see @keyframes announcementScroll in
+     style.css) can scroll seamlessly by translating exactly -50% —
+     the moment the first set has scrolled fully out of view, the
+     identical second set is sitting exactly where the first one
+     started. The separator between repeats was a diamond (&#10022;)
+     originally; swapped for a small Christmas tree emoji the same day,
+     to match the "MERRY10" holiday theming. -->
+<div class="announcement-bar" role="note" aria-label="Promotional offer">
+  <div class="announcement-track">
+    <span class="announcement-set">
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep" aria-hidden="true">&#127876;</span>
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep" aria-hidden="true">&#127876;</span>
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep" aria-hidden="true">&#127876;</span>
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep" aria-hidden="true">&#127876;</span>
+    </span>
+    <!-- Identical duplicate of the set above — aria-hidden since a screen
+         reader only needs to hear the offer once, not on a loop. -->
+    <span class="announcement-set" aria-hidden="true">
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep">&#127876;</span>
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep">&#127876;</span>
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep">&#127876;</span>
+      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
+      <span class="announcement-sep">&#127876;</span>
+    </span>
+  </div>
+</div>
+
 <!-- ================= HEADER ================= -->
 <header id="siteHeader">
   <nav class="nav">
@@ -275,7 +319,7 @@
     <!-- FOUNDER STORY: SPLIT IMAGE + TEXT -->
     <section class="ab-split" id="ab-story">
       <div class="ab-split-media reveal" data-reveal data-reveal-from="left">
-        <img src="media/images/about-hero.jpg" alt="Kashmira Wadekar, founder of Courtiva">
+        <img src="media/images/about-hero.png" alt="Kashmira Wadekar, founder of Courtiva">
         <p class="ab-split-media-caption"><strong>Kashmira Wadekar</strong><br>Founder, Courtiva</p>
       </div>
       <div class="ab-split-text">
@@ -602,48 +646,6 @@
 
 <!-- ================= HOME PAGE CONTENT ================= -->
 <div id="homeContent">
-
-<!-- Scrolling announcement banner — client request (2026-12-11), Home
-     Page only. It's fixed to the very top of the viewport, above the
-     site's own fixed header (#siteHeader): see "body.home-active
-     header" in style.css, which shifts the header down to make room
-     for this banner only while Home is the active section — toggled
-     in setActiveSection(), script.js. Living inside #homeContent means
-     it shows/hides with the rest of the Home page automatically (a
-     position:fixed element inside a [hidden] ancestor is hidden too),
-     with no extra JS needed just for this banner.
-     The message is duplicated back-to-back in two ".announcement-set"
-     blocks so the CSS loop (see @keyframes announcementScroll in
-     style.css) can scroll seamlessly by translating exactly -50% —
-     the moment the first set has scrolled fully out of view, the
-     identical second set is sitting exactly where the first one
-     started. -->
-<div class="announcement-bar" role="note" aria-label="Promotional offer">
-  <div class="announcement-track">
-    <span class="announcement-set">
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep" aria-hidden="true">&#10022;</span>
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep" aria-hidden="true">&#10022;</span>
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep" aria-hidden="true">&#10022;</span>
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep" aria-hidden="true">&#10022;</span>
-    </span>
-    <!-- Identical duplicate of the set above — aria-hidden since a screen
-         reader only needs to hear the offer once, not on a loop. -->
-    <span class="announcement-set" aria-hidden="true">
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep">&#10022;</span>
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep">&#10022;</span>
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep">&#10022;</span>
-      <span class="announcement-item">Enjoy 10% off every product — use code <strong>MERRY10</strong> at checkout</span>
-      <span class="announcement-sep">&#10022;</span>
-    </span>
-  </div>
-</div>
 
 <!-- ================= HERO ================= -->
 <section class="hero" id="heroCarousel">

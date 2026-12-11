@@ -2748,3 +2748,164 @@ fix stays on the About page and scrolls to the right section, and the
 Home/About pages show no header-overlap regression. Zero console/page
 errors. node --check on script.js passes; HTML tag balance and CSS
 brace balance both clean.
+
+83. Removed "Select Size" label + "Description" section from the Product Page; added a scrolling announcement banner to the Home Page (2026-12-11)
+------------------------------------------------------------------------
+Three client requests this round:
+
+(a) Removed the "Select Size" label text from the Product Page's size
+    selector. This is the Product Page only — the identical label in
+    the Quick View popup (opened from a product card's hover icon) is
+    untouched, since the client specifically said "Product Page". The
+    size swatch buttons themselves (XS/S/M/L/XL etc.) are unaffected —
+    only the small uppercase label above them was removed.
+
+(b) Removed the "Description" section (the whole accordion — header,
+    bullet list, and the Courtiva brand-story paragraph) from the
+    Product Page. Not deleted outright: it's kept in the DOM with the
+    [hidden] attribute instead, because script.js looks up
+    #accordionDescription and #productStory by id every time a product
+    page opens and writes to them unconditionally (no null-guard) —
+    deleting the elements would throw and break the rest of the
+    Product Page (price, SKU, related products, etc. all live in that
+    same function). Same pattern already used elsewhere on this page
+    for the hidden quantity/Add-to-Cart row (see entry on "v4" above).
+    "Additional Information" is now the accordion that's open by
+    default instead (was "Description"); updated both the HTML's
+    initial "open" class and the script.js logic that resets accordion
+    state each time a product opens.
+
+(c) Added a scrolling announcement banner to the Home Page: "Enjoy 10%
+    off every product — use code MERRY10 at checkout", auto-scrolling
+    left in a continuous loop (pure CSS, no JS animation loop needed —
+    the message is duplicated back-to-back and the keyframe just
+    translates exactly -50%, so the loop point is seamless). Pauses
+    automatically for visitors with "reduce motion" turned on at the OS
+    level — the text is still fully readable sitting still.
+    Home Page only, per the request. Implementation: the banner is
+    fixed to the very top of the viewport, above the site's own fixed
+    header, but its markup lives inside #homeContent (the Home page's
+    own wrapper) rather than in the global <header> — so it
+    automatically shows/hides with the rest of the Home page with no
+    extra JS wiring (a position:fixed element inside a page section
+    that's [hidden] is hidden along with it). The one thing that did
+    need a small JS hook: the site's shared header needed to shift
+    down by the banner's height so the nav links aren't covered, but
+    only while Home is the active section — added one line to
+    setActiveSection() (script.js) that toggles a "home-active" class
+    on <body>, which style.css uses to move the header down 36px only
+    in that state. Every other page (About, Shop, Product, etc.) keeps
+    the header flush at the top exactly as before — confirmed via
+    Playwright that header.getBoundingClientRect().top reads 0 on
+    those pages and 36 on Home, and flips correctly when navigating
+    back and forth.
+
+Verified via Playwright: Product Page shows size swatches with no
+label and no Description section/accordion, "Additional Information"
+open by default, zero console errors, full page screenshot checked
+visually. Home Page banner renders, animates (confirmed the track's
+x-position actually changes over time), and correctly disappears on
+every other page; mobile view checked too (390px) — banner sits above
+the mobile burger menu, mobile nav dropdown still opens in the right
+place underneath the (now shifted) header.
+
+84. Removed sizes + Additional Information/Reviews from the Product Page; announcement banner changed to red (2026-12-11, same day as #83)
+------------------------------------------------------------------------
+Three follow-up requests right after #83:
+
+(a) Removed sizes from the Product Page entirely (not just the "Select
+    Size" label from #83 — the whole row, swatches included). Quick
+    View keeps its own, fully untouched, size selector. Implementation:
+    renderSizeSelector() still runs first (so internal state like
+    productPageSelectedSize keeps working normally if anything reads
+    it), then one line forces productSizeSelector.hidden = true right
+    after — overriding the "hidden = false" that function would
+    otherwise set for any product that actually has sizes.
+
+(b) Announcement banner background changed from black to red. Used
+    #B5433B rather than inventing a new color — it's the same muted
+    red already used elsewhere on the Product Page as the accent color
+    for the size-selector's validation nudge. Also swapped the
+    scrolling bullet separators (✦) from olive to white, since olive
+    read muddy against the new red background.
+
+(c) Removed "Additional Information" and "Reviews" from the Product
+    Page, on top of "Description" from #83 — so all three accordions
+    are now hidden and the Product Page shows nothing below the
+    SKU/Category/Tag line except Related Products. Same safe pattern
+    as before: [hidden] added to #accordionInfo, #accordionReviews, and
+    the whole .product-accordions wrapper, nothing deleted from the
+    DOM, since script.js writes to #accordionReviewsLabel and toggles
+    .open classes on these elements by id every time a product page
+    opens with no null-guard. Updated that reset logic (script.js) to
+    just clear the "open" class from everything instead of defaulting
+    "Additional Information" open, since there's nothing left to show
+    open by default any more.
+
+Verified via Playwright: banner background computes to rgb(181, 67, 59)
+(#B5433B), Product Page size selector reports hidden with zero
+rendered height, .product-accordions wrapper reports hidden with a
+0×0 rect, Quick View's own "Select Size" label + size options confirmed
+untouched in the HTML. Zero console/page errors; node --check on
+script.js, HTML tag balance, and CSS brace balance all clean.
+
+85. Announcement banner now shows on every page (was Home-only); diamond separator swapped for a Christmas tree (2026-12-11, same day as #83/#84)
+------------------------------------------------------------------------
+Two requests:
+
+(a) Made the announcement banner visible on every page, not just Home.
+    Previously its markup lived inside #homeContent and the header only
+    shifted down for it while a "home-active" body class was set (see
+    #83). Moved the banner markup out to index.html's <body>, directly
+    before <header>, so it's now a permanent, always-rendered element;
+    header{top:36px} in style.css is unconditional now instead of being
+    gated behind that class, and the class/JS toggle for it (in
+    setActiveSection(), script.js) was removed as dead code.
+    Knock-on fix needed: every page's own "clears the fixed header"
+    padding-top had to grow by the same 36px, since the fixed
+    header+banner stack is now permanently 36px taller everywhere, not
+    only on Home (where the hero is designed to sit full-bleed behind
+    it with no padding at all, so Home itself needed no change).
+    Updated: .shop-page (80->116px), .product-page (110->146px desktop,
+    90->126px at the <=860px breakpoint), .page-about /
+    .page-our-philosophy / .page-fabric (90->126px each), the default
+    .page-content fallback (170->206px), and .inquiries-page (140->176px
+    desktop, 120->156px at the <=560px breakpoint). Also added
+    html{scroll-padding-top:102px} (the fixed stack's full measured
+    height) so in-page scrolls — like the "Explore The Story" button
+    from #82 — land clear of the header+banner too, not just page loads.
+
+(b) Swapped the scrolling diamond separator (✦) for a small Christmas
+    tree emoji (🎄), matching the MERRY10 holiday theming. Bumped
+    .announcement-sep's font-size up a little (9px->13px) since the
+    emoji read too small/indistinct at the old diamond's size, and
+    dropped the color/opacity rules that applied to it — emoji glyphs
+    render in their own fixed colors regardless of the CSS "color"
+    property, so those had no effect on the new one anyway.
+
+Verified via Playwright across Home, About, Our Philosophy, Fabric,
+Collection, a Product page, and Inquiries: banner renders and is
+visible (non-zero size) on every one of them, with zero console/page
+errors. Screenshots confirm no content overlap on any page at desktop
+width, the "Explore The Story" scroll now lands right at the clear
+edge of the fixed stack (previously it would have landed exactly under
+it), and mobile (390px) checked too — banner stays on top, burger menu
+opens in the right place underneath the header. node --check on
+script.js, HTML tag balance, and CSS brace balance all clean.
+
+86. "Shop" header link now points to the /shop subpage; about-hero image renamed to .png (2026-12-11, same day as #83/84/85)
+------------------------------------------------------------------------
+(a) The "Shop" link in both the desktop and mobile header nav
+    (hitpay.shop/courtivabykash) now points to
+    https://hitpay.shop/courtivabykash/shop instead. Verified both
+    links' .href via Playwright.
+
+(b) Renamed media/images/about-hero.jpg to about-hero.png and updated
+    its one reference in index.html (the About page's founder photo) to
+    match. Checked with the client first since no new file was attached
+    — confirmed they wanted the existing photo's file renamed, not a
+    new image swapped in, so the image data itself is unchanged and is
+    still technically JPEG-encoded under the .png name (file(1) still
+    reports "JPEG image data" for it) — this was a deliberate choice,
+    not an oversight. Confirmed via Playwright that the image still
+    loads at its full resolution (1063x1227) with no failed requests.
