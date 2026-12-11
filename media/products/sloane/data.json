@@ -1,1 +1,20 @@
-
+{
+  "name": "Alara",
+  "brand": "Courtiva",
+  "price": 80.0,
+  "compareAtPrice": null,
+  "category": "sportswear",
+  "description": "The Sloane Set redefines sporty elegance with a refined silhouette. Effortlessly versatile. Style it formal or keep it casually chic.",
+  "tagline": "",
+  "image": "1.png",
+  "badgeSale": null,
+  "badgeFeatured": true,
+  "badgeBestseller": false,
+  "badgeOutOfStock": false,
+  "rating": false,
+  "images": [
+	"1.png",
+	"2.png",
+	"3.png"
+  ]
+}
