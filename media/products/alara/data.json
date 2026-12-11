@@ -1,1 +1,22 @@
+{
+  "name": "Alara",
+  "brand": "Courtiva",
+  "price": 80.0,
+  "compareAtPrice": null,
+  "category": "sportswear",
+  "description": "Featuring a sculpted silhouette, delicate pleats and a striking open-back design. Alara brings understated elegance to every move, On-court and beyond.",
+  "tagline": "",
+  "image": "1.png",
+  "badgeSale": null,
+  "badgeFeatured": true,
+  "badgeBestseller": false,
+  "badgeOutOfStock": false,
+  "rating": false,
+  "images": [
+	"1.png",
+	"2.png",
+	"3.png",
+	"4.png"
 
+  ]
+}
