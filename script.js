@@ -347,6 +347,11 @@ function setActiveSection(section) {
   shopContent.hidden = section !== 'shop';
   productContent.hidden = section !== 'product';
   inquiriesContent.hidden = section !== 'inquiries';
+  // Lets style.css shift #siteHeader down to make room for the Home-only
+  // announcement banner (see .announcement-bar / "body.home-active
+  // header" in style.css) — only while Home is actually the section
+  // being shown, so every other page keeps its header flush at top:0.
+  document.body.classList.toggle('home-active', section === 'home');
   onScroll(); // header text color depends on which section is showing
   // Explicit behavior:'instant' here overrides the site's global
   // scroll-behavior:smooth (see style.css, html{}) — that CSS rule is
@@ -1180,6 +1185,15 @@ function openProductPage(card) {
   renderSizeSelector(productSizeSelector, productSizeOptions, data.sizes, (size) => {
     productPageSelectedSize = size;
   });
+  // Client request (2026-12-11): remove sizes from the Product Page
+  // entirely (Quick View keeps its own size selector, untouched —
+  // renderSizeSelector() above is still called first so
+  // productPageSelectedSize keeps getting set normally, in case
+  // anything downstream ever reads it; this line just forces the row
+  // itself to stay hidden regardless of what data.sizes contains,
+  // overriding the "hidden = false" that renderSizeSelector() would
+  // otherwise set for a product that has sizes).
+  productSizeSelector.hidden = true;
 
   productRatingRow.hidden = !data.rating;
 
@@ -1206,10 +1220,16 @@ function openProductPage(card) {
     productStory.hidden = true;
   }
 
-  // Description accordion open by default, the other two collapsed —
-  // reset that state each time a (possibly different) product opens.
+  // All three Product Page accordions (Description, Additional
+  // Information, Reviews) are hidden now — see the .product-accordions
+  // comment in index.html — so none of them should be left looking
+  // "open" any more either. This forEach (and the productStory /
+  // accordionReviewsLabel writes around it) still runs every time a
+  // product page opens: those elements are kept in the DOM, just
+  // [hidden], specifically so code like this keeps working without a
+  // null-guard.
   document.querySelectorAll('.product-accordions .accordion').forEach((acc) => {
-    acc.classList.toggle('open', acc.id === 'accordionDescription');
+    acc.classList.remove('open');
   });
   accordionReviewsLabel.textContent = 'Reviews (0)';
 

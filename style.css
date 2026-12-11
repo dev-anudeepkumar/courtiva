@@ -161,6 +161,52 @@ header.scrolled{
   backdrop-filter:blur(8px);
   box-shadow:0 1px 0 var(--line);
 }
+
+/* ---------- ANNOUNCEMENT BANNER (Home Page only) ---------- */
+/* Client request (2026-12-11): a scrolling banner announcing the 10%
+   MERRY10 discount. Markup lives inside #homeContent in index.html (see
+   the comment there for why), fixed above the site's own fixed header
+   (header{z-index:100} above) at z-index:150. The rule right below
+   shifts the header down by this banner's height, but only while
+   body.home-active is set — toggled in setActiveSection(), script.js —
+   so inner pages (About, Shop, Product, etc.) are completely unaffected
+   and keep the header flush at top:0 exactly as before. */
+.announcement-bar{
+  position:fixed;top:0;left:0;right:0;z-index:150;
+  height:36px;overflow:hidden;
+  /* Red instead of black, per client request (2026-12-11). Reusing
+     #B5433B rather than introducing a brand-new color — it's the same
+     muted red already used elsewhere on this page as the site's accent
+     color for the size-selector's "pick a size" validation nudge (see
+     .size-selector.size-needed .size-selector-label below). */
+  background:#B5433B;
+  display:flex;align-items:center;
+}
+body.home-active header{top:36px;}
+
+.announcement-track{
+  display:flex;width:max-content;
+  animation:announcementScroll 24s linear infinite;
+}
+.announcement-set{display:flex;align-items:center;flex-shrink:0;}
+.announcement-item{
+  font-size:11px;letter-spacing:.06em;white-space:nowrap;
+  color:var(--white);padding:0 22px;
+}
+.announcement-item strong{letter-spacing:.1em;}
+.announcement-sep{color:var(--white);font-size:9px;opacity:.7;} /* was var(--olive) — that muted gold read muddy against the new red background, switched to the same white as the message text */
+@keyframes announcementScroll{
+  from{transform:translateX(0);}
+  to{transform:translateX(-50%);} /* exactly one full .announcement-set
+     width, since the track holds two identical sets back-to-back — the
+     loop point is seamless */
+}
+/* Respect reduced-motion — the discount text is still fully readable
+   sitting still, just without the auto-scroll. */
+@media(prefers-reduced-motion:reduce){
+  .announcement-track{animation:none;}
+}
+
 .nav{
   display:grid;
   grid-template-columns:auto 1fr auto; /* logo | centered nav | icons — logo/icons keep their natural width, nav gets the rest and is centered within it */
