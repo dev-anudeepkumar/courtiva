@@ -2909,3 +2909,42 @@ script.js, HTML tag balance, and CSS brace balance all clean.
     reports "JPEG image data" for it) — this was a deliberate choice,
     not an oversight. Confirmed via Playwright that the image still
     loads at its full resolution (1063x1227) with no failed requests.
+
+87. Fixed the "client has to clear their browser cache after every change" problem (2026-12-14)
+------------------------------------------------------------------------
+Root cause: browsers cache static files (HTML, CSS, JS, images) by
+default so repeat visits are fast. Since style.css and script.js were
+always referenced by the exact same filename, a returning visitor's
+browser had no way to know a newer version existed — it kept serving
+its old cached copy until it happened to expire on its own, which is
+exactly what forced manual cache-clearing to work around.
+
+Fixed with the standard two-part pattern, so this stops happening for
+every future change, not just this one:
+
+1. Cache-busting version tag (index.html): style.css and script.js are
+   now referenced as style.css?v=20261214 and script.js?v=20261214
+   instead of bare filenames. Browsers treat a different query string
+   as a completely different file to cache, so bumping this number any
+   time either file changes forces every visitor's browser to fetch the
+   new version immediately — no stale copy possible, no manual clearing
+   needed. This number will be bumped on every future delivery that
+   touches style.css or script.js.
+
+2. Server-side cache headers (new file: .htaccess, for GoDaddy/Apache
+   hosting — add it to the site's root folder alongside index.html):
+   makes index.html itself never cached by the browser (so it always
+   re-checks for the latest version, including whatever "?v=" number is
+   current), while letting style.css/script.js/images cache
+   aggressively (a full year) — safe specifically because of the
+   versioned query string / filename, not despite it. A product photo
+   or page image gets the same protection automatically whenever it's
+   swapped in under a new filename (as already happened with
+   about-hero.jpg -> about-hero.png in #86).
+
+This needs to be uploaded to the live GoDaddy hosting alongside the
+usual files — Claude doesn't have access to the live server from this
+session (see "Site facts" in the project notes: Anudeep manages
+deployment himself). Verified locally via Playwright that index.html
+still loads style.css/script.js/images correctly with the new
+versioned URLs — zero failed requests, zero console errors.

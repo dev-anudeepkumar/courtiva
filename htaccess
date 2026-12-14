@@ -1,0 +1,39 @@
+# Cache-control rules for GoDaddy / Apache hosting (added 2026-12-14 to
+# stop visitors from needing to manually clear their browser cache after
+# every update — see README.txt entry #87 for the full explanation).
+#
+# The strategy has two halves that work together:
+#   1. index.html itself is NEVER cached by the browser, so every visit
+#      re-checks the server and always sees the current page — including
+#      whatever "?v=..." version number style.css/script.js are
+#      referenced with (see those tags in index.html).
+#   2. style.css, script.js, and the images in media/ ARE cached
+#      aggressively (a full year), which is safe specifically because of
+#      that "?v=..." number: browsers treat a URL with a different query
+#      string as a completely different file. So bumping that number
+#      (done on every future change to style.css/script.js) forces an
+#      instant fresh download with no stale cache involved, while a
+#      product photo or the about-hero image gets the same protection
+#      automatically any time it's swapped in under a new filename (as
+#      already happened with about-hero.jpg -> about-hero.png).
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|jpe?g|png|webp|svg|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

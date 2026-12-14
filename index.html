@@ -7,7 +7,13 @@
 <!-- Poppins and Kugile are now self-hosted locally (see style.css,
      "FONTS" at the top) instead of being loaded from Google Fonts, so
      there's no external font link here anymore. -->
-<link rel="stylesheet" href="style.css">
+<!-- The "?v=" on style.css/script.js below is a cache-buster (2026-12-14):
+     bump this number any time either file changes and is re-uploaded, so
+     visitors' browsers are forced to fetch the new version instead of
+     serving a stale cached copy. Using today's date (YYYYMMDD) as the
+     version makes it easy to tell when it was last bumped — just change
+     it to today's date again, or any higher number, on the next update. -->
+<link rel="stylesheet" href="style.css?v=20261214">
 </head>
 <body>
 
@@ -843,7 +849,7 @@
   // if this is still null, since there'd be nothing to call yet.
   window.HITPAY_BACKEND_URL = null;
 </script>
-<script src="script.js"></script>
+<script src="script.js?v=20261214"></script>
 
 </body>
 </html>
