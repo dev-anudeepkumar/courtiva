@@ -577,6 +577,19 @@
         </button>
       </div>
 
+      <!-- SKU / Category / Tag row hidden at client request (2026-12-14).
+           Kept in the DOM (just [hidden], not deleted) rather than
+           removed outright: script.js writes to #productSku,
+           #productCategory and #productTag by id every time a product
+           page opens, with no null-guard, in the same function that also
+           sets price, related products, etc. — deleting the elements
+           would throw and break the rest of the Product Page. -->
+      <div class="product-info-meta" hidden>
+        <div><span>SKU:</span> <span id="productSku">—</span></div>
+        <div><span>Category:</span> <span id="productCategory">—</span></div>
+        <div><span>Tag:</span> <span id="productTag">—</span></div>
+      </div>
+
       <!-- All three Product Page accordions ("Description", "Additional
            Information", "Reviews") are hidden at client request
            (2026-12-11 for the latter two; Description was already
