@@ -13,7 +13,7 @@
      serving a stale cached copy. Using today's date (YYYYMMDD) as the
      version makes it easy to tell when it was last bumped — just change
      it to today's date again, or any higher number, on the next update. -->
-<link rel="stylesheet" href="style.css?v=20261214">
+<link rel="stylesheet" href="style.css?v=20261214b">
 </head>
 <body>
 
@@ -112,10 +112,26 @@
 <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
 
 <!-- ================= LAUNCH ANNOUNCEMENT POPUP ================= -->
-<!-- Shows once per visitor (see script.js, "Launch announcement popup")
-     a couple seconds after the page loads, then remembers it's been
-     closed so it won't show again on a later visit. Content here is
-     original to Courtiva — set your own dates/offer before launch. -->
+<!-- The original text/email-capture version of this popup (eyebrow,
+     heading, offer copy, email field) was fully removed per an earlier
+     client request — see README.txt for that history. This is a new,
+     different popup reusing the same proven pattern (centered modal,
+     2s delay, closes via X/overlay/Escape — client asked (2026-12-14)
+     for the "once per visitor" memory to be dropped, so unlike the
+     original launch popup this one shows on every Home page load) —
+     see script.js, "Holiday popup banner" — but with a single client-
+     supplied holiday banner image as its entire content instead of
+     Courtiva-authored copy. Swap media/images/xmas-popup-banner.jpg
+     for a new image (and update the <img> src below) to reuse this for
+     a future promo; no other markup needs to change for an image swap. -->
+<div class="holiday-popup-overlay" id="holidayPopupOverlay"></div>
+<div class="holiday-popup" id="holidayPopup" role="dialog" aria-label="Holiday offer">
+  <button type="button" class="holiday-popup-dismiss" id="holidayPopupClose" aria-label="Close">&times;</button>
+  <a href="#" class="holiday-popup-link navlink-shop" aria-label="Shop the offer">
+    <img src="media/images/xmas-popup-banner.jpg" alt="Courtiva — Enjoy 10% off on every product. Use code MERRY10 at check-out.">
+  </a>
+</div>
+
 <!-- ================= TERMS & CONDITIONS / POLICIES POPUP ================= -->
 <!-- Opens when the footer's "Terms & Conditions" link is clicked (see
      script.js, "Terms & Conditions popup") instead of navigating away.
@@ -853,7 +869,7 @@
   // if this is still null, since there'd be nothing to call yet.
   window.HITPAY_BACKEND_URL = null;
 </script>
-<script src="script.js?v=20261214b"></script>
+<script src="script.js?v=20261214d"></script>
 
 </body>
 </html>

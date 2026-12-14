@@ -2948,3 +2948,122 @@ session (see "Site facts" in the project notes: Anudeep manages
 deployment himself). Verified locally via Playwright that index.html
 still loads style.css/script.js/images correctly with the new
 versioned URLs — zero failed requests, zero console errors.
+
+88. Removed SKU/Category/Tag, Related Products and the Collection page sort dropdown (2026-12-14)
+------------------------------------------------------------------------
+(a) Product Page: removed the "SKU: / Category: / Tag:" row
+    (.product-info-meta). Element kept in the DOM with the [hidden]
+    attribute rather than deleted — script.js writes to #productSku,
+    #productCategory and #productTag by id every time a product page
+    opens, with no null-guard, in the same function that also sets
+    price and related products, so deleting the elements outright
+    would throw and break the rest of the page.
+
+(b) Product Page: removed the "Related Products" section
+    (#relatedSection). renderRelatedProducts() still runs as before
+    (it also feeds #relatedGrid), but immediately afterward
+    script.js now force-sets relatedSection.hidden = true, overriding
+    that function's own hidden=false logic — simply adding [hidden] in
+    the HTML wasn't enough on its own, since the section almost always
+    has 4 items (it pads with filler products from other categories)
+    and would have kept reappearing on every product page open.
+    "Recently Viewed Products" (the section just below it) was not
+    touched — only "Related Products" was asked for.
+
+(c) Collection page: removed the "Sort by" dropdown (#sortSelect) from
+    the toolbar entirely (not just hidden) — safe to delete outright
+    here, unlike most other removals on this site, because script.js
+    already guards every use of it with
+    "if (sortSelect && shopGrid) {...}". The Filter button/panel next
+    to it is unaffected.
+
+Bumped the cache-busting version on script.js to
+script.js?v=20261214b (see #87) since this change touched script.js
+again on the same calendar day as the last bump — without this,
+anyone who already loaded the site today under the old ?v=20261214
+would keep their cached, pre-change script.js. index.html itself
+needs no version bump (per #87's .htaccess rules it's never cached by
+the browser in the first place). style.css was not touched this round,
+so its version tag is unchanged.
+
+Verified all three changes via Playwright (shop page -> open a
+product): product page still opens cleanly with zero console errors
+and zero failed requests; #productSku/#productCategory/#productTag
+still get their text set under the hood but the row renders
+display:none; #relatedSection renders display:none; #sortSelect is
+no longer in the DOM; the new script.js?v=20261214b URL loads
+successfully.
+
+89. Fixed Filter button misalignment on mobile/tablet; added a holiday popup banner on the Home page (2026-12-14)
+------------------------------------------------------------------------
+(a) FIXED a real bug in the Collection page toolbar on narrow screens
+    (max-width:768px, i.e. mobile and most tablets). Root cause: the
+    toolbar uses "display:flex;justify-content:space-between;flex-wrap:
+    wrap" across 3 children (results count, breadcrumb, Filter button).
+    Once #88 removed the Sort dropdown that used to sit next to the
+    Filter button, the Filter button became the only item in that third
+    slot — and when a single flex item wraps onto its own line, "space-
+    between" has nothing to space it against, so it defaults to the
+    START of that line instead of the end. The Filter button was
+    landing pinned to the left edge on its own row (instead of lining
+    up under the breadcrumb on the right, like it does on desktop) —
+    and worse, since the filter dropdown panel is positioned "right:0"
+    relative to that now-far-left button, opening it pushed most of the
+    panel off the left edge of the screen entirely, cutting off the
+    category options. Fixed with one rule (search
+    ".shop-toolbar-right{margin-left:auto}" in the existing
+    "@media(max-width:768px)" block in style.css) — auto margins on a
+    flex item still consume the free space on whichever line it ends up
+    on, which pushes it to the right edge of that line instead. Tested
+    at 375px (phone), 480px, 768px (tablet) and 820px (tablet,
+    unaffected/control) via Playwright screenshots: Filter button is
+    now right-aligned at every narrow width, and its dropdown panel
+    opens fully on-screen with no cut-off content.
+
+(b) NEW: holiday popup banner on the Home page, using the client-
+    supplied image (saved as media/images/xmas-popup-banner.jpg —
+    resized from the original 6000x4000/41MB upload down to 1200x800
+    and converted to JPEG, ~290KB, so it doesn't slow down the Home
+    page's first load; text is still crisp at that size). Reuses the
+    exact proven pattern from the original "ULTRALUXE" launch popup
+    (search "HOLIDAY POPUP BANNER" in index.html and "Holiday popup
+    banner" in script.js): centered modal, darkened overlay, appears
+    2 seconds after the Home page loads, and shows only ONCE per
+    visitor — closing it any way (the X, clicking outside it, Escape,
+    or clicking the banner itself) saves that to localStorage (key:
+    "courtiva_holiday_popup_seen") so it won't interrupt the same
+    visitor again on a later visit. To make it reappear for testing,
+    clear that one localStorage key, or use a private/incognito window.
+    Unlike the old launch popup, there's no separate text/email-capture
+    content to style — the supplied image already contains all the
+    branding, offer, and discount code, so the whole image is simply
+    made clickable (reuses the existing "navlink-shop" wiring) straight
+    through to the Collection page, with just a small round "x" button
+    floating over its corner to close without clicking through.
+    NOTE: the source image itself has a small typo baked into it —
+    "Enjoy 10% Off on Evey Product" (should read "Every") — this is
+    inside the flattened graphic the client provided, not something
+    editable from the code, so it hasn't been corrected. Worth sending
+    a corrected image if you'd like it fixed.
+    Bumped the cache-busting version (see #87/#88) on both files this
+    round touched: style.css?v=20261214b and script.js?v=20261214c.
+    Tested via Playwright at both desktop (1280px) and mobile (375px)
+    widths: popup opens on schedule, closes via the X button, the
+    dismissal is saved and the popup correctly does NOT reappear on a
+    reload, and zero console errors throughout.
+
+90. Removed the "once per visitor" memory from the holiday popup (2026-12-14)
+------------------------------------------------------------------------
+Client asked for the popup from #89 to no longer remember that it was
+already shown/closed — it should interrupt every Home page visit, not
+just the first one per visitor. Removed the localStorage read/write
+(the courtiva_holiday_popup_seen key and its get/set calls) from the
+"Holiday popup banner" block in script.js entirely — nothing else about
+it changed: still a 2-second delay after the Home page loads, still
+closes via the X button, clicking the darkened overlay, Escape, or
+clicking the banner image itself (which also takes the visitor to the
+Collection page). Bumped script.js's cache-busting version again (see
+#87) to script.js?v=20261214d. Tested via Playwright: popup opens after
+the delay, closes correctly, writes nothing to localStorage, and now
+correctly reappears after a page reload (previously it stayed hidden on
+reload, by design, until this change).

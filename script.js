@@ -1583,6 +1583,39 @@ if (inquiriesForm) {
 }
 
 
+// ---------- Holiday popup banner ----------
+// Shows every time the Home page loads (no "seen before" memory — a
+// returning visitor, or the same visitor reloading, sees it again each
+// time), after a short delay. Closes via the X, clicking the darkened
+// overlay, Escape, or clicking the banner image itself (which also
+// takes the visitor straight to the Collection page to use the offer).
+const holidayPopup = document.getElementById('holidayPopup');
+const holidayPopupOverlay = document.getElementById('holidayPopupOverlay');
+
+function closeHolidayPopup() {
+  holidayPopup.classList.remove('open');
+  holidayPopupOverlay.classList.remove('open');
+}
+
+if (holidayPopup && holidayPopupOverlay) {
+  setTimeout(() => {
+    // Only interrupt the visitor if they're actually still looking at
+    // the Home page 2 seconds in (e.g. they didn't immediately click
+    // through to the Shop/Collection page from a direct link).
+    if (!homeContent.hidden) {
+      holidayPopup.classList.add('open');
+      holidayPopupOverlay.classList.add('open');
+    }
+  }, 2000);
+
+  document.getElementById('holidayPopupClose').addEventListener('click', closeHolidayPopup);
+  holidayPopupOverlay.addEventListener('click', closeHolidayPopup);
+  document.querySelector('.holiday-popup-link').addEventListener('click', closeHolidayPopup);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && holidayPopup.classList.contains('open')) closeHolidayPopup();
+  });
+}
+
 // ---------- Initial route ----------
 // Runs once, after everything above has finished defining itself and wiring
 // up listeners. If the page was opened with a hash already in the address
