@@ -1229,6 +1229,13 @@ function openProductPage(card) {
   accordionReviewsLabel.textContent = 'Reviews (0)';
 
   renderRelatedProducts(card);
+  // Related Products section removed from the Product Page at client
+  // request (2026-12-14). renderRelatedProducts() above still runs (it
+  // also populates relatedGrid), but its own hidden=false logic is
+  // overridden here immediately after, since relatedGrid almost always
+  // has items (it pads with filler products) so the section would
+  // otherwise keep reappearing on every product page open.
+  document.getElementById('relatedSection').hidden = true;
   renderRecentlyViewed(data.name);
   addToRecentlyViewed(data.name);
 

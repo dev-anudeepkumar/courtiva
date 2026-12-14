@@ -457,14 +457,11 @@
       <a href="#" class="navlink-home">Home</a> <span>&rsaquo;</span> <span>Collection</span>
     </div>
     <div class="shop-toolbar-right">
-      <label class="sort-select-wrap">
-        <select id="sortSelect" aria-label="Sort products">
-          <option value="default">Default Sorting</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="name-asc">Name: A&ndash;Z</option>
-        </select>
-      </label>
+      <!-- Sort dropdown removed from the Collection page at client request
+           (2026-12-14). Safe to delete outright (unlike most other
+           removals on this site): script.js null-guards every use of
+           sortSelect with "if (sortSelect && shopGrid)", so no leftover
+           code looks it up without checking first. -->
       <div class="filter-wrap">
         <button type="button" class="filter-btn" id="filterToggleBtn" aria-expanded="false" aria-haspopup="true">&#9776; Filter</button>
         <!-- Same category-tile elements and data-category values the old
@@ -856,7 +853,7 @@
   // if this is still null, since there'd be nothing to call yet.
   window.HITPAY_BACKEND_URL = null;
 </script>
-<script src="script.js?v=20261214"></script>
+<script src="script.js?v=20261214b"></script>
 
 </body>
 </html>
