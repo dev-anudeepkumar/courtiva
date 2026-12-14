@@ -8,7 +8,7 @@
   "tagline": "",
   "image": "image.jpeg",
   "badgeSale": null,
-  "badgeFeatured": true,
+  "badgeFeatured": false,
   "badgeBestseller": false,
   "badgeOutOfStock": false,
   "rating": false,
